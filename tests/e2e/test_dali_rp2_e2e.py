@@ -46,8 +46,12 @@ class TestDaliRp2E2E(unittest.TestCase):
         shutil.rmtree(TEST_OUTPUT_DIR, ignore_errors=True)
         TEST_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-        # Get the virtual environment bin directory
-        venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        # Get the dali_us command - try local venv first, then fall back to global
+        local_venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        if (local_venv_bin / Path("dali_us")).exists():
+            dali_cmd = str(local_venv_bin / Path("dali_us"))
+        else:
+            dali_cmd = "dali_us"  # Use globally installed command
 
         # Run dali-rp2 to generate ODS output using the dali_us entry point
         dali_config = DALI_RP2_PATH / Path("config") / Path("test_config.ini")
@@ -61,7 +65,7 @@ class TestDaliRp2E2E(unittest.TestCase):
 
         dali_result = subprocess.run(
             [
-                str(venv_bin / Path("dali_us")),
+                dali_cmd,
                 "-o",
                 str(dali_output),
                 str(dali_config),
@@ -96,7 +100,13 @@ class TestDaliRp2E2E(unittest.TestCase):
         self.assertTrue(crypto_data_ini.exists(), "dali-rp2 did not generate crypto_data.ini")
 
         # Step 2: Run rp2 on the dali-rp2 output
-        venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        # Try local venv first, then fall back to global
+        local_venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        if (local_venv_bin / Path("rp2_us")).exists():
+            rp2_cmd = str(local_venv_bin / Path("rp2_us"))
+        else:
+            rp2_cmd = "rp2_us"  # Use globally installed command
+
         rp2_output = TEST_OUTPUT_DIR / Path("rp2_output")
 
         env = {
@@ -106,7 +116,7 @@ class TestDaliRp2E2E(unittest.TestCase):
 
         rp2_result = subprocess.run(
             [
-                str(venv_bin / Path("rp2_us")),
+                rp2_cmd,
                 "-o",
                 str(rp2_output),
                 str(self.dali_output_dir / Path("crypto_data.ini")),

@@ -68,7 +68,13 @@ class TestDaliRp2Output(unittest.TestCase):
         shutil.rmtree(TEST_OUTPUT_DIR, ignore_errors=True)
         TEST_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-        venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        # Try local venv first, then fall back to global
+        local_venv_bin = ROOT_PATH.parent / Path("venv") / Path("bin")
+        if (local_venv_bin / Path("dali_us")).exists():
+            dali_cmd = str(local_venv_bin / Path("dali_us"))
+        else:
+            dali_cmd = "dali_us"  # Use globally installed command
+
         dali_config = DALI_RP2_PATH / Path("config") / Path("test_config.ini")
         dali_output = TEST_OUTPUT_DIR / Path("dali_output")
 
@@ -80,7 +86,7 @@ class TestDaliRp2Output(unittest.TestCase):
 
         dali_result = subprocess.run(
             [
-                str(venv_bin / Path("dali_us")),
+                dali_cmd,
                 "-o",
                 str(dali_output),
                 str(dali_config),
