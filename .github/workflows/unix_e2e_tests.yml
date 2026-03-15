@@ -1,0 +1,43 @@
+name: Unix E2E Tests
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  e2e-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rp2
+        uses: actions/checkout@v4
+        with:
+          repository: anlach/rp2
+          path: rp2
+
+      - name: Checkout dali-rp2
+        uses: actions/checkout@v4
+        with:
+          repository: anlach/dali-rp2
+          path: dali-rp2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Install dali-rp2 first (as it's needed by rp2 tests)
+          pip install -e dali-rp2/
+          # Install rp2
+          pip install -e rp2/
+
+      - name: Run E2E tests
+        run: |
+          # Set PYTHONPATH for both repos
+          export PYTHONPATH=${{ github.workspace }}/rp2/src:${{ github.workspace }}/dali-rp2/src:$PYTHONPATH
+          cd ${{ github.workspace }}/rp2
+          pytest tests/e2e/ -v --tb=short
