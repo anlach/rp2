@@ -1,0 +1,13 @@
+[run]
+source = src/rp2
+branch = True
+omit =
+    */plugin/*
+
+[report]
+precision = 2
+show_missing = True
+skip_empty = True
+
+[html]
+directory = htmlcov

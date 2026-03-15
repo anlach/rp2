@@ -56,6 +56,7 @@ class TestDaliRp2E2E(unittest.TestCase):
         env = {
             **os.environ,
             "PYTHONPATH": str(DALI_RP2_PATH / Path("src")),
+            "COVERAGE_FILE": str(ROOT_PATH / ".coverage_dali"),
         }
 
         dali_result = subprocess.run(
